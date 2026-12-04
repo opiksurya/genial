@@ -10,7 +10,7 @@ import { Activity, BarChart3, CheckCircle2 } from 'lucide-react';
 type Props = {
     settings: {
         meta_pixel_id: string;
-        meta_access_token: string;
+        meta_access_token_masked: string;
         meta_test_event_code: string;
         meta_enabled: boolean;
         gtm_id: string;
@@ -22,9 +22,10 @@ type Props = {
 };
 
 export default function TrackingSettings({ settings, status }: Props) {
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, put, processing, errors, reset } = useForm({
         meta_pixel_id: settings.meta_pixel_id || '',
-        meta_access_token: settings.meta_access_token || '',
+        meta_access_token: '',
+        clear_meta_access_token: false,
         meta_test_event_code: settings.meta_test_event_code || '',
         meta_enabled: settings.meta_enabled || false,
         gtm_id: settings.gtm_id || '',
@@ -37,6 +38,7 @@ export default function TrackingSettings({ settings, status }: Props) {
         e.preventDefault();
         put('/settings/pixel', {
             preserveScroll: true,
+            onSuccess: () => reset('meta_access_token', 'clear_meta_access_token'),
         });
     };
 
@@ -207,12 +209,30 @@ export default function TrackingSettings({ settings, status }: Props) {
                                 rows={3}
                                 value={data.meta_access_token}
                                 onChange={(e) => setData('meta_access_token', e.target.value)}
-                                placeholder="EAAG..."
+                                placeholder={settings.meta_access_token_masked ? 'Kosongkan untuk tetap memakai token yang tersimpan' : 'EAAG...'}
+                                disabled={data.clear_meta_access_token}
                                 className="w-full rounded-md border border-input bg-background p-2.5 font-mono text-xs shadow-xs transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
                             />
+                            {settings.meta_access_token_masked && (
+                                <p className="text-xs text-muted-foreground">
+                                    Token tersimpan: <span className="font-mono">{settings.meta_access_token_masked}</span>. Isi kolom ini hanya untuk menggantinya.
+                                </p>
+                            )}
                             <p className="text-xs text-muted-foreground">
                                 System User Access Token untuk server-side event tracking (CAPI) dengan keakuratan tinggi.
                             </p>
+                            {settings.meta_access_token_masked && (
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id="clear_meta_access_token"
+                                        checked={data.clear_meta_access_token}
+                                        onCheckedChange={(checked) => setData('clear_meta_access_token', Boolean(checked))}
+                                    />
+                                    <Label htmlFor="clear_meta_access_token" className="cursor-pointer text-xs">
+                                        Hapus token yang tersimpan
+                                    </Label>
+                                </div>
+                            )}
                             <InputError message={errors.meta_access_token} />
                         </div>
 

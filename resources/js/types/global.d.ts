@@ -22,6 +22,7 @@ declare module '@inertiajs/core' {
             canAccessFinance: boolean;
             canManageRoles: boolean;
             canManageUsers: boolean;
+            canManageSiteSettings: boolean;
             sidebarOpen: boolean;
             portalNav: PortalNavItem[] | null;
             [key: string]: unknown;

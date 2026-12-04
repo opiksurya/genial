@@ -38,16 +38,16 @@ const sidebarNavItems: NavItem[] = [
     },
 ];
 
-const staffOnlyHrefs = ['/settings/pixel', '/settings/whatsapp'];
+const superAdminOnlyHrefs = ['/settings/pixel', '/settings/whatsapp'];
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
-    const { portalNav } = usePage().props;
+    const { canManageSiteSettings } = usePage().props;
 
-    // Client/Reviewer cannot open the staff-only settings pages.
-    const visibleItems = portalNav
-        ? sidebarNavItems.filter((item) => !staffOnlyHrefs.includes(item.href as string))
-        : sidebarNavItems;
+    // Only a Super Admin may open the site-wide tracking & WhatsApp settings.
+    const visibleItems = canManageSiteSettings
+        ? sidebarNavItems
+        : sidebarNavItems.filter((item) => !superAdminOnlyHrefs.includes(item.href as string));
 
     return (
         <div className="px-4 py-6">

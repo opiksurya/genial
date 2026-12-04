@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import { 
@@ -48,6 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard({ stats, recentLeads }: Props) {
+    const { canManageSiteSettings } = usePage().props;
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Executive Dashboard" />
@@ -80,13 +81,15 @@ export default function Dashboard({ stats, recentLeads }: Props) {
                                 <Users className="w-4 h-4 text-slate-900" />
                                 <span>Kelola Users</span>
                             </Link>
-                            <Link
-                                href="/settings/pixel"
-                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-all shadow-md"
-                            >
-                                <Sliders className="w-4 h-4" />
-                                <span>Setting Meta Pixel</span>
-                            </Link>
+                            {canManageSiteSettings && (
+                                <Link
+                                    href="/settings/pixel"
+                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-primary hover:bg-primary/90 transition-all shadow-md"
+                                >
+                                    <Sliders className="w-4 h-4" />
+                                    <span>Setting Meta Pixel</span>
+                                </Link>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -281,21 +284,23 @@ export default function Dashboard({ stats, recentLeads }: Props) {
                                 <Plus className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
                             </Link>
 
-                            <Link
-                                href="/settings/pixel"
-                                className="flex items-center justify-between p-3.5 rounded-xl border border-sidebar-border hover:border-primary/40 hover:bg-muted/40 transition-all group"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
-                                        <Sliders className="w-4 h-4" />
+                            {canManageSiteSettings && (
+                                <Link
+                                    href="/settings/pixel"
+                                    className="flex items-center justify-between p-3.5 rounded-xl border border-sidebar-border hover:border-primary/40 hover:bg-muted/40 transition-all group"
+                                >
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-lg bg-purple-500/10 text-purple-500 flex items-center justify-center">
+                                            <Sliders className="w-4 h-4" />
+                                        </div>
+                                        <div>
+                                            <div className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">Meta Pixel & CAPI</div>
+                                            <div className="text-[11px] text-muted-foreground">Atur Pixel ID & Token CAPI</div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <div className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">Meta Pixel & CAPI</div>
-                                        <div className="text-[11px] text-muted-foreground">Atur Pixel ID & Token CAPI</div>
-                                    </div>
-                                </div>
-                                <Plus className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-                            </Link>
+                                    <Plus className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                                </Link>
+                            )}
 
                             <a
                                 href="/"

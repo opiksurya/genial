@@ -46,6 +46,7 @@ class HandleInertiaRequests extends Middleware
             'canAccessFinance' => $request->user()?->hasAnyRole(['Super Admin', 'Admin']) ?? false,
             'canManageRoles' => $request->user()?->hasRole('Super Admin') ?? false,
             'canManageUsers' => $request->user()?->hasRole('Super Admin') ?? false,
+            'canManageSiteSettings' => $request->user()?->hasRole('Super Admin') ?? false,
             'shopeeApp' => [
                 'hasSharedApp' => filled(config('services.shopee.partner_id')) && filled(config('services.shopee.partner_key')),
                 'canManageCredentials' => $request->user()?->hasRole('Super Admin') ?? false,
