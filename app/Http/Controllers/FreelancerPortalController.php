@@ -6,6 +6,7 @@ use App\Models\ContentPlan;
 use App\Models\Freelancer;
 use App\Models\FreelancerAssignment;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -68,6 +69,8 @@ class FreelancerPortalController extends Controller
             abort(403, 'Unauthorized');
         }
 
+        $this->ensureContentPlanIsEditable($contentPlan);
+
         $validated = $request->validate([
             'submission_link' => 'required|url|max:500',
             'notes' => 'nullable|string',
@@ -109,6 +112,8 @@ class FreelancerPortalController extends Controller
             abort(403, 'Unauthorized');
         }
 
+        $this->ensureContentPlanIsEditable($contentPlan);
+
         $validated = $request->validate([
             'submission_link' => 'required|url|max:500',
             'freelancer_notes' => 'nullable|string',
@@ -131,8 +136,10 @@ class FreelancerPortalController extends Controller
             abort(403, 'Unauthorized');
         }
 
+        $this->ensureContentPlanIsEditable($contentPlan);
+
         $validated = $request->validate([
-            'status' => 'required|in:assigned,in_progress,submitted,revision,approved',
+            'status' => 'required|in:assigned,in_progress,submitted,revision',
         ]);
 
         $contentPlan->update([
@@ -140,5 +147,20 @@ class FreelancerPortalController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Status konten diperbarui!');
+    }
+
+    /**
+     * Content approved (ACC) by an admin or already paid out is final and
+     * can no longer be changed from the freelancer portal.
+     *
+     * @throws ValidationException
+     */
+    private function ensureContentPlanIsEditable(ContentPlan $contentPlan): void
+    {
+        if ($contentPlan->freelancer_status === 'approved' || in_array($contentPlan->payout_status, ['approved', 'paid'], true)) {
+            throw ValidationException::withMessages([
+                'status' => 'Konten ini sudah di-ACC atau dibayar admin, jadi tidak bisa diubah lagi.',
+            ]);
+        }
     }
 }
