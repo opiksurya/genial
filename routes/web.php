@@ -99,9 +99,13 @@ Route::get('/oauth/callback', function (Illuminate\Http\Request $request) {
     ])->toResponse($request)->header('X-Robots-Tag', 'noindex, nofollow');
 })->name('oauth.callback');
 
-Route::post('/audit-request', [AuditRequestController::class, 'store'])->name('audit.request');
+Route::post('/audit-request', [AuditRequestController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('audit.request');
 
-Route::post('/api/meta-capi/track', [MetaCapiController::class, 'track'])->name('meta.capi.track');
+Route::post('/api/meta-capi/track', [MetaCapiController::class, 'track'])
+    ->middleware('throttle:20,1')
+    ->name('meta.capi.track');
 
 // Google OAuth Login Routes
 Route::get('/auth/google', [GoogleController::class, 'redirectToGoogle'])->name('auth.google');

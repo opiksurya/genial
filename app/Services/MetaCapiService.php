@@ -75,8 +75,12 @@ class MetaCapiService
         }
 
         try {
-            $url = "https://graph.facebook.com/v19.0/{$pixelId}/events?access_token={$accessToken}";
-            $response = Http::post($url, $postData);
+            // Token goes in the body so it never ends up in URLs, proxy logs, or exception messages.
+            $postData['access_token'] = $accessToken;
+
+            $response = Http::connectTimeout(3)
+                ->timeout(5)
+                ->post("https://graph.facebook.com/v19.0/{$pixelId}/events", $postData);
 
             if ($response->failed()) {
                 Log::error('Meta CAPI Error: '.$response->body());
